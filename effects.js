@@ -106,15 +106,31 @@ if (mouse) {
 if (!calm) {
   $$('.demo').forEach(demo => {
     const stage = demo.firstElementChild;
-    const replay = $('.replay', demo);
-    replay.hidden = false;
-    replay.addEventListener('click', () => play(stage));
+    const LENGTH = 4700, REST = 5000; // plays, stays readable for 5 seconds, then plays again
+    let timer, inView = false, held = false;
 
-    // Start once the scene is in view.
-    new IntersectionObserver(([entry], watcher) => {
-      if (entry.isIntersecting) { play(stage); watcher.disconnect(); }
+    const next = () => { clearTimeout(timer); timer = setTimeout(again, LENGTH + REST); };
+    function again() {
+      if (!inView) return;
+      if (held || document.hidden) { timer = setTimeout(again, 1000); return; }
+      stage.classList.add('fade');
+      timer = setTimeout(() => { play(stage); stage.classList.remove('fade'); next(); }, 450);
+    }
+
+    // Only runs while the scene is on screen.
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting === inView) return;
+      inView = entry.isIntersecting;
+      clearTimeout(timer);
+      stage.classList.remove('fade');
+      if (inView) { play(stage); next(); }
     }, { threshold: 0.5 }).observe(stage);
 
+    // Resting the mouse on a scene holds it still, for reading.
+    if (mouse) {
+      stage.addEventListener('pointerenter', () => { held = true; });
+      stage.addEventListener('pointerleave', () => { held = false; });
+    }
     if (mouse) demo.closest('.card').addEventListener('pointermove', e => {
       const r = stage.getBoundingClientRect();
       const lean = (n, max) => Math.max(-max, Math.min(max, n * max * 2)) + 'deg';
@@ -230,40 +246,53 @@ function headlinePoints() {
   return points;
 }
 
+const clamp = n => Math.min(1, Math.max(0, n));
+const ease = n => n * n * n * (n * (n * 6 - 15) + 10); // starts and stops gently
+
 function assemble() {
   opening = true;
-  const bits = headlinePoints().map(([x, y]) => ({
-    x, y,
-    fromX: Math.random() * width,
-    fromY: Math.random() * height,
-    bend: (Math.random() - 0.5) * 220,
-    wait: 350 + (x / width) * 450 + Math.random() * 250,
-    digit: Math.floor(Math.random() * 10),
-  }));
-  const FLY = 950, LANDED = 2000, END = 2600;
-  const start = performance.now();
-  let shown = false;
+  const bits = headlinePoints().map(([x, y]) => {
+    // Each number starts somewhere around its own letter, so paths flow instead of crossing.
+    const angle = Math.random() * Math.PI * 2;
+    const far = 0.25 + Math.random() * 0.75;
+    return {
+      x, y,
+      fromX: x + (width / 2 - x) * 0.4 + Math.cos(angle) * far * width * 0.55,
+      fromY: y + (height / 2 - y) * 0.6 + Math.sin(angle) * far * height * 0.55,
+      bend: (Math.random() - 0.5) * 90,
+      wait: (x / width) * 500 + Math.random() * 300,
+      digit: Math.floor(Math.random() * 10),
+    };
+  });
+  const FLY = 1700, LANDED = 2350, END = 3300;
+  let t = 0, last, shown = false;
   requestAnimationFrame(function step(now) {
-    const t = now - start;
-    const fade = Math.min(1, t / 300) * (1 - Math.min(1, Math.max(0, (t - LANDED) / 450)));
-    field = Math.min(1, Math.max(0, (t - LANDED) / 600));
+    // A slow moment while the page loads pauses the flight briefly instead of making it jump.
+    t += Math.min(34, now - (last ?? now));
+    last = now;
+    const fade = ease(clamp(t / 500)) * (1 - ease(clamp((t - LANDED) / 800)));
+    field = ease(clamp((t - LANDED) / 950));
     clear();
-    drawField();
+    if (field) drawField();
     for (const b of bits) {
-      const p = Math.min(1, Math.max(0, (t - b.wait) / FLY));
-      const e = p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+      const e = ease(clamp((t - b.wait) / FLY));
       const swing = Math.sin(e * Math.PI) * b.bend;
-      const digit = p > 0 && p < 1 ? (b.digit + Math.floor(t / 70)) % 10 : b.digit;
-      put(p > 0.85 ? 1 : 0, digit, b.fromX + (b.x - b.fromX) * e + swing, b.fromY + (b.y - b.fromY) * e - swing / 2, fade * (0.45 + 0.55 * e), SIZE - 3 * e);
+      const x = b.fromX + (b.x - b.fromX) * e + swing;
+      const y = b.fromY + (b.y - b.fromY) * e - swing / 2;
+      const digit = (b.digit + Math.floor(e * 6)) % 10;
+      const size = SIZE - 3 * e;
+      const white = clamp((e - 0.6) / 0.4);
+      const alpha = fade * (0.35 + 0.65 * e);
+      if (white < 1) put(0, digit, x, y, alpha * (1 - white), size);
+      if (white > 0) put(1, digit, x, y, alpha * white, size);
     }
-    if (t > LANDED && !shown) {
+    if (t >= LANDED && !shown) {
       shown = true;
       root.classList.replace('opening', 'opened');
     }
     if (t < END) requestAnimationFrame(step); else { opening = false; field = 1; fit(); redraw(); }
   });
 }
-
 // Wait briefly for the real font, so the numbers land exactly on the letters.
 Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]).then(() => {
   fit();

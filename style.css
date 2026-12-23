@@ -64,15 +64,17 @@ footer { border-top: 1px solid var(--line); padding: 72px 0 96px; display: grid;
 
 /* Opening: loose numbers fly together to form the headline */
 .numbers { position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; }
-.opening .intro > * { animation: rise .6s 4s backwards; } /* shows the text even if the script fails */
+.opening .intro > * { animation: rise .6s 6s backwards; } /* shows the text even if the script fails */
 .opening .intro > h1 { animation-name: appear; }
-.opened .intro > * { animation: rise .6s backwards; }
-.opened .intro > h1 { animation: appear .45s backwards; }
+.opened .intro > * { animation: rise .9s .25s cubic-bezier(.2, .7, .2, 1) backwards; }
+.opened .intro > h1 { animation: appear .8s ease-in-out backwards; }
+.opened .intro > .lead { animation-delay: .4s; }
+.opened .intro > .buttons { animation-delay: .55s; }
 @keyframes appear { from { opacity: 0; } }
 
 /* Procurement card: an answer traced back to its two source documents */
 .demo { perspective: 1100px; min-width: 0; }
-.scene { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out; }
+.scene { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out, opacity .45s; }
 .scene p { margin: 0; }
 .card .answer p { color: var(--text); }
 .card .answer .sum { color: var(--muted); }
@@ -91,9 +93,9 @@ footer { border-top: 1px solid var(--line); padding: 72px 0 96px; display: grid;
 .wires { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; overflow: visible; pointer-events: none; }
 .wires path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 1; }
 .wires circle { fill: var(--accent); }
-.caption { font-size: 14px; color: var(--muted); padding-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.replay { font: inherit; color: var(--accent); background: none; border: 0; padding: 10px 4px; cursor: pointer; text-decoration: underline; }
+.caption { font-size: 14px; color: var(--muted); padding-top: 18px; }
 
+.fade { opacity: 0; }
 .play .typed { display: inline-block; clip-path: inset(0 100% 0 0); animation: type 1.1s steps(33) .3s forwards; }
 .play .answer { animation: rise .5s 1.5s backwards; }
 .play .wires path { stroke-dashoffset: 1; animation: draw .8s 2.5s ease-in-out forwards; }
@@ -108,7 +110,7 @@ footer { border-top: 1px solid var(--line); padding: 72px 0 96px; display: grid;
 @keyframes rise { from { opacity: 0; translate: 0 16px; } }
 
 /* ShelfPrice card: scan a label, see the market, get a price */
-.shelf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out; }
+.shelf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out, opacity .45s; }
 .card .shelf p { margin: 0; color: inherit; }
 .label { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: center; background: #FFD23F; color: #17211C; border-radius: 10px; padding: 18px 20px; box-shadow: 0 22px 30px -16px #000c; }
 .item { font-weight: 600; font-size: 15px; line-height: 1.35; }
