@@ -13,6 +13,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<script>
+// Hold the headline back for the opening animation, unless it would not be seen or wanted.
+if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('opening');
+</script>
 <link rel="stylesheet" href="style.css">
 <script src="effects.js" defer></script>
 </head>
@@ -41,29 +45,6 @@
       <a class="btn" href="#contact">Get in touch</a>
     </div>
   </div>
-  <div class="demo">
-    <div class="scene" role="img" aria-label="Example from the procurement assistant. Question: did Acme overcharge us for toner? Answer: yes, 32% over the contract price. The answer is traced to page 1 of the invoice, 613.80, and page 3 of the contract, 465.00.">
-      <svg class="wires"></svg>
-      <p class="ask"><span class="typed">did acme overcharge us for toner?</span></p>
-      <div class="answer">
-        <p>Yes. It was billed <b class="figure">32%</b> over the contract price.</p>
-        <p class="sum">613.80 ÷ 465.00 = 1.32</p>
-      </div>
-      <div class="doc doc-a">
-        <p class="file">INV-ACM-0016.pdf<span>page 1</span></p>
-        <i></i><i class="short"></i>
-        <p class="row"><span>HP 26A toner</span><b>613.80</b></p>
-        <i></i><i class="short"></i>
-      </div>
-      <div class="doc doc-b">
-        <p class="file">CON-ACM-2025.pdf<span>page 3</span></p>
-        <i class="short"></i><i></i>
-        <p class="row"><span>HP 26A toner</span><b>465.00</b></p>
-        <i></i><i class="short"></i>
-      </div>
-    </div>
-    <p class="caption">Example from the demo's made-up data <button type="button" class="replay" hidden>Replay</button></p>
-  </div>
 </header>
 
 <section id="projects" aria-labelledby="projects-h">
@@ -82,13 +63,38 @@
           <li>Forecasts spending, and makes PDF and Excel reports from one sentence</li>
         </ul>
       </div>
-      <video controls muted playsinline preload="none" width="1280" height="776" poster="media/procurement-assistant.jpg" aria-label="Demo of the AI Procurement Assistant answering questions about invoices and contracts"><source src="media/procurement-assistant.mp4" type="video/mp4"></video>
+      <div class="demo">
+        <div class="scene" role="img" aria-label="Example from the procurement assistant. Question: did Acme overcharge us for toner? Answer: yes, 32% over the contract price. The answer is traced to page 1 of the invoice, 613.80, and page 3 of the contract, 465.00.">
+          <svg class="wires"></svg>
+          <p class="ask"><span class="typed">did acme overcharge us for toner?</span></p>
+          <div class="answer">
+            <p>Yes. It was billed <b class="figure">32%</b> over the contract price.</p>
+            <p class="sum">613.80 ÷ 465.00 = 1.32</p>
+          </div>
+          <div class="doc doc-a">
+            <p class="file">INV-ACM-0016.pdf<span>page 1</span></p>
+            <i></i><i class="short"></i>
+            <p class="row"><span>HP 26A toner</span><b>613.80</b></p>
+            <i></i><i class="short"></i>
+          </div>
+          <div class="doc doc-b">
+            <p class="file">CON-ACM-2025.pdf<span>page 3</span></p>
+            <i class="short"></i><i></i>
+            <p class="row"><span>HP 26A toner</span><b>465.00</b></p>
+            <i></i><i class="short"></i>
+          </div>
+        </div>
+        <p class="caption">Example from the demo's made-up data <button type="button" class="replay" hidden>Replay</button></p>
+      </div>
     </div>
-    <dl class="stats">
-      <div><dt>questions right on the final coverage exam (61 on its first run)</dt><dd>74 / 74</dd></div>
-      <div><dt>trick questions answered in the final 30-question exam</dt><dd>0</dd></div>
-      <div><dt>of citations pointed to the right file and page in that exam</dt><dd>100%</dd></div>
-    </dl>
+    <div class="proof">
+      <video controls muted playsinline preload="none" width="1280" height="776" poster="media/procurement-assistant.jpg" aria-label="Demo of the AI Procurement Assistant answering questions about invoices and contracts"><source src="media/procurement-assistant.mp4" type="video/mp4"></video>
+      <dl class="stats">
+        <div><dt>questions right on the final coverage exam (61 on its first run)</dt><dd>74 / 74</dd></div>
+        <div><dt>trick questions answered in the final 30-question exam</dt><dd>0</dd></div>
+        <div><dt>of citations pointed to the right file and page in that exam</dt><dd>100%</dd></div>
+      </dl>
+    </div>
     <p class="note">Faults found in earlier runs were fixed before the final ones; the <a href="https://github.com/mosaif-w/procurement-ai-assistant#results">full test history</a> is in the README. All suppliers and invoices are invented.</p>
     <p class="note"><strong>My part:</strong> my own project, built with help from Claude AI. <strong>Tech:</strong> Python, Ollama (Qwen3 4B), SQLite, Streamlit.</p>
     <div class="buttons"><a class="btn" href="https://github.com/mosaif-w/procurement-ai-assistant">View the assistant's code</a></div>
@@ -107,13 +113,33 @@
           <li>CSV import and export</li>
         </ul>
       </div>
-      <video controls muted playsinline preload="none" width="1920" height="1080" poster="media/shelfprice.jpg" aria-label="Demo of ShelfPrice comparing shelf prices, scanning a barcode and suggesting a new price"><source src="media/shelfprice.mp4" type="video/mp4"></video>
+      <div class="demo">
+        <div class="shelf" role="img" aria-label="Example from ShelfPrice. A coffee label is scanned. My Shop sells it for 35.35; five other shops sell it for 31.70 to 36.95. ShelfPrice suggests 31.82: it aims 1% under the lowest price, held by a 10% limit on each change. That stays above the lowest price the minimum margin allows, 29.75.">
+          <div class="label">
+            <div><p class="item">Bean Street Instant Coffee<span>190 g</span></p><p class="price"><small>AED</small> <b>31.82</b></p></div>
+            <div class="code"><svg viewBox="0 0 95 30" preserveAspectRatio="none"><path d="M0 0h1v30h-1zM2 0h1v30h-1zM6 0h1v30h-1zM8 0h2v30h-2zM13 0h1v30h-1zM15 0h2v30h-2zM19 0h1v30h-1zM21 0h3v30h-3zM26 0h1v30h-1zM28 0h3v30h-3zM34 0h2v30h-2zM37 0h1v30h-1zM39 0h1v30h-1zM42 0h3v30h-3zM46 0h1v30h-1zM48 0h1v30h-1zM50 0h3v30h-3zM55 0h1v30h-1zM57 0h3v30h-3zM62 0h1v30h-1zM64 0h3v30h-3zM69 0h1v30h-1zM71 0h2v30h-2zM75 0h2v30h-2zM78 0h1v30h-1zM81 0h3v30h-3zM85 0h3v30h-3zM90 0h1v30h-1zM92 0h1v30h-1zM94 0h1v30h-1z"/></svg><p>2999900000150</p><i class="laser"></i></div>
+          </div>
+          <div class="market">
+            <div class="line">
+              <i class="floor"></i>
+              <span class="shop" style="left:31.8%">B</span><span class="shop" style="left:68.8%">D</span><span class="shop" style="left:76.5%">E</span><span class="shop" style="left:88.8%">C</span><span class="shop" style="left:93.5%">A</span>
+              <i class="was"></i><span class="mine">My Shop</span>
+            </div>
+            <p class="ends"><span>cheaper</span><span>dearer</span></p>
+          </div>
+          <p class="why"><b>Why 31.82?</b> The rule aims 1% under Shop B, but allows a 10% change at most. Prices in the striped zone would break the minimum margin.</p>
+        </div>
+        <p class="caption">Example from the demo's made-up data <button type="button" class="replay" hidden>Replay</button></p>
+      </div>
     </div>
-    <dl class="stats">
-      <div><dt>shops compared side by side</dt><dd>6</dd></div>
-      <div><dt>pricing strategies, set per category</dt><dd>4</dd></div>
-      <div><dt>automated tests on pricing, barcodes and imports</dt><dd>20</dd></div>
-    </dl>
+    <div class="proof flip">
+      <video controls muted playsinline preload="none" width="1920" height="1080" poster="media/shelfprice.jpg" aria-label="Demo of ShelfPrice comparing shelf prices, scanning a barcode and suggesting a new price"><source src="media/shelfprice.mp4" type="video/mp4"></video>
+      <dl class="stats">
+        <div><dt>shops compared side by side</dt><dd>6</dd></div>
+        <div><dt>pricing strategies, set per category</dt><dd>4</dd></div>
+        <div><dt>automated tests on pricing, barcodes and imports</dt><dd>20</dd></div>
+      </dl>
+    </div>
     <p class="note">All shops, products and prices in the demo are made up.</p>
     <p class="note"><strong>My part:</strong> my own project, built with help from Claude AI. <strong>Tech:</strong> C#, .NET 11, Blazor, SQL Server, Dapper, ZXing.Net.</p>
     <div class="buttons"><a class="btn" href="https://github.com/mosaif-w/ShelfPrice">View ShelfPrice's code</a></div>

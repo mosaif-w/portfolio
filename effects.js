@@ -4,7 +4,7 @@ const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
-// ---- Hero: lines from the answer to each document ----
+// ---- Procurement card: lines from the answer to each document ----
 const scene = $('.scene');
 const hero = $('.hero');
 
@@ -42,13 +42,25 @@ function countUp(el, wait = 0) {
   });
 }
 
-function play() {
-  scene.classList.remove('play');
-  void scene.offsetWidth; // restarts the CSS animations
-  scene.classList.add('play');
-  countUp($('.figure'), 1700);
+// The shelf label ticks from the old price to the suggested one.
+function changePrice(el, from, to, wait) {
+  const start = performance.now() + wait;
+  const run = el.run = (el.run || 0) + 1;
+  requestAnimationFrame(function step(now) {
+    if (el.run !== run) return;
+    const t = Math.min(1, Math.max(0, (now - start) / 1100));
+    el.textContent = (from + (to - from) * (1 - (1 - t) ** 3)).toFixed(2);
+    if (t < 1) requestAnimationFrame(step);
+  });
 }
 
+function play(stage) {
+  stage.classList.remove('play');
+  void stage.offsetWidth; // restarts the CSS animations
+  stage.classList.add('play');
+  if (stage === scene) countUp($('.figure'), 1700);
+  else changePrice($('.price b'), 35.35, 31.82, 3100);
+}
 new ResizeObserver(drawWires).observe(scene);
 
 // ---- The trace beside the page ----
@@ -92,22 +104,24 @@ if (mouse) {
 
 // ---- Movement, skipped for people who ask their device for less of it ----
 if (!calm) {
-  $('.replay').hidden = false;
-  $('.replay').addEventListener('click', play);
+  $$('.demo').forEach(demo => {
+    const stage = demo.firstElementChild;
+    const replay = $('.replay', demo);
+    replay.hidden = false;
+    replay.addEventListener('click', () => play(stage));
 
-  // On a phone the scene starts below the fold, so wait until it is in view.
-  new IntersectionObserver(([entry], watcher) => {
-    if (entry.isIntersecting) { play(); watcher.disconnect(); }
-  }, { threshold: 0.35 }).observe(scene);
+    // Start once the scene is in view.
+    new IntersectionObserver(([entry], watcher) => {
+      if (entry.isIntersecting) { play(stage); watcher.disconnect(); }
+    }, { threshold: 0.5 }).observe(stage);
 
-  if (mouse) hero.addEventListener('pointermove', e => {
-    const r = hero.getBoundingClientRect();
-    hero.style.setProperty('--x', e.clientX + 'px');
-    hero.style.setProperty('--y', e.clientY - r.top + 90 + 'px');
-    scene.style.setProperty('--ry', ((e.clientX - r.left) / r.width - 0.5) * 9 + 'deg');
-    scene.style.setProperty('--rx', (0.5 - (e.clientY - r.top) / r.height) * 7 + 'deg');
+    if (mouse) demo.closest('.card').addEventListener('pointermove', e => {
+      const r = stage.getBoundingClientRect();
+      const lean = (n, max) => Math.max(-max, Math.min(max, n * max * 2)) + 'deg';
+      stage.style.setProperty('--ry', lean((e.clientX - r.left) / r.width - 0.5, 5));
+      stage.style.setProperty('--rx', lean(0.5 - (e.clientY - r.top) / r.height, 4));
+    });
   });
-
   const seen = new IntersectionObserver(entries => entries.forEach(({ isIntersecting, target }) => {
     if (!isIntersecting) return;
     seen.unobserve(target);
@@ -122,3 +136,147 @@ if (!calm) {
   });
   $$('.stats dd').filter(dd => parseInt(dd.textContent, 10) >= 20).forEach(dd => seen.observe(dd));
 }
+
+// ---- Opening: numbers fly together to form the headline ----
+// Afterwards the same canvas holds a quiet field of numbers that lights up near the pointer.
+const root = document.documentElement;
+const title = $('h1');
+const canvas = document.createElement('canvas');
+canvas.className = 'numbers';
+canvas.setAttribute('aria-hidden', 'true');
+document.body.append(canvas);
+const ctx = canvas.getContext('2d');
+const CELL = 28, SIZE = 12;
+let width, height, sharp, light, field = 0, opening = false, queued = false;
+
+// Each digit is drawn once per colour, then copied, which keeps the animation smooth.
+const digits = ['#5EEAD4', '#E8EAED'].map(colour => [...'0123456789'].map(d => {
+  const c = document.createElement('canvas');
+  c.width = c.height = SIZE * 3;
+  const g = c.getContext('2d');
+  g.scale(3, 3);
+  g.font = '500 10px "JetBrains Mono", monospace';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = colour;
+  g.fillText(d, SIZE / 2, SIZE / 2);
+  return c;
+}));
+
+function put(colour, digit, x, y, alpha, size = SIZE) {
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(digits[colour][digit], x - size / 2, y - size / 2, size, size);
+}
+
+function fit() {
+  sharp = Math.min(2, devicePixelRatio || 1);
+  width = root.clientWidth;
+  height = Math.round(hero.getBoundingClientRect().bottom + scrollY);
+  canvas.width = width * sharp;
+  canvas.height = height * sharp;
+  canvas.style.width = width + 'px';
+  canvas.style.height = height + 'px';
+  light = { x: width * 0.8, y: height * 0.45 };
+}
+
+function clear() {
+  ctx.setTransform(sharp, 0, 0, sharp, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+}
+
+function drawField() {
+  const reach = Math.min(340, width * 0.6);
+  for (let x = CELL / 2, i = 0; x < width; x += CELL, i++) {
+    for (let y = CELL / 2, k = 0; y < height; y += CELL, k++) {
+      const near = 1 - Math.hypot(x - light.x, y - light.y) / reach;
+      // The digit depends on the light too, so numbers tick over as the pointer passes.
+      if (near > 0) put(0, (i * 7 + k * 13 + Math.floor(near * 6)) % 10, x, y, near * 0.5 * field);
+    }
+  }
+}
+
+function redraw() {
+  if (queued || opening) return;
+  queued = true;
+  requestAnimationFrame(() => { queued = false; clear(); drawField(); });
+}
+
+// Points that make up the headline, read from the words where the browser placed them.
+function headlinePoints() {
+  const c = document.createElement('canvas');
+  c.width = width;
+  c.height = height;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  const style = getComputedStyle(title);
+  g.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  if ('letterSpacing' in g) g.letterSpacing = style.letterSpacing;
+  g.textBaseline = 'middle';
+  const text = title.firstChild;
+  for (const word of text.data.matchAll(/\S+/g)) {
+    const range = document.createRange();
+    range.setStart(text, word.index);
+    range.setEnd(text, word.index + word[0].length);
+    const r = range.getBoundingClientRect();
+    g.fillText(word[0], r.left, r.top + scrollY + r.height / 2);
+  }
+  const pixels = g.getImageData(0, 0, width, height).data;
+  const gap = parseFloat(style.fontSize) / 15;
+  const points = [];
+  for (let y = 0; y < height; y += gap) {
+    for (let x = 0; x < width; x += gap) {
+      if (pixels[(Math.floor(y) * width + Math.floor(x)) * 4 + 3] > 120) points.push([x, y]);
+    }
+  }
+  return points;
+}
+
+function assemble() {
+  opening = true;
+  const bits = headlinePoints().map(([x, y]) => ({
+    x, y,
+    fromX: Math.random() * width,
+    fromY: Math.random() * height,
+    bend: (Math.random() - 0.5) * 220,
+    wait: 350 + (x / width) * 450 + Math.random() * 250,
+    digit: Math.floor(Math.random() * 10),
+  }));
+  const FLY = 950, LANDED = 2000, END = 2600;
+  const start = performance.now();
+  let shown = false;
+  requestAnimationFrame(function step(now) {
+    const t = now - start;
+    const fade = Math.min(1, t / 300) * (1 - Math.min(1, Math.max(0, (t - LANDED) / 450)));
+    field = Math.min(1, Math.max(0, (t - LANDED) / 600));
+    clear();
+    drawField();
+    for (const b of bits) {
+      const p = Math.min(1, Math.max(0, (t - b.wait) / FLY));
+      const e = p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+      const swing = Math.sin(e * Math.PI) * b.bend;
+      const digit = p > 0 && p < 1 ? (b.digit + Math.floor(t / 70)) % 10 : b.digit;
+      put(p > 0.85 ? 1 : 0, digit, b.fromX + (b.x - b.fromX) * e + swing, b.fromY + (b.y - b.fromY) * e - swing / 2, fade * (0.45 + 0.55 * e), SIZE - 3 * e);
+    }
+    if (t > LANDED && !shown) {
+      shown = true;
+      root.classList.replace('opening', 'opened');
+    }
+    if (t < END) requestAnimationFrame(step); else { opening = false; field = 1; fit(); redraw(); }
+  });
+}
+
+// Wait briefly for the real font, so the numbers land exactly on the letters.
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]).then(() => {
+  fit();
+  if (root.classList.contains('opening') && scrollY < height / 2) assemble();
+  else { root.classList.remove('opening'); field = 1; redraw(); }
+  addEventListener('resize', () => {
+    if (root.clientWidth === width) return; // phones resize when the address bar hides
+    if (opening) return;
+    fit();
+    redraw();
+  });
+  if (mouse && !calm) hero.addEventListener('pointermove', e => {
+    light = { x: e.clientX, y: e.clientY + scrollY };
+    redraw();
+  });
+});
