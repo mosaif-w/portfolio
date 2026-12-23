@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script src="effects.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#projects">Skip to projects</a>
@@ -31,12 +32,37 @@
 
 <main>
 <header class="hero">
-  <p class="tag">AI · Automation · Procurement &amp; retail</p>
-  <h1>I build AI tools that show their work.</h1>
-  <p class="lead">Local AI assistants and data tools for procurement and retail, where every number is calculated by code and traced back to its source.</p>
-  <div class="buttons">
-    <a class="btn primary" href="#projects">See my projects</a>
-    <a class="btn" href="#contact">Get in touch</a>
+  <div class="intro">
+    <p class="tag">AI · Automation · Procurement &amp; retail</p>
+    <h1>I build AI tools that show their work.</h1>
+    <p class="lead">Local AI assistants and data tools for procurement and retail, where every number is calculated by code and traced back to its source.</p>
+    <div class="buttons">
+      <a class="btn primary" href="#projects">See my projects</a>
+      <a class="btn" href="#contact">Get in touch</a>
+    </div>
+  </div>
+  <div class="demo">
+    <div class="scene" role="img" aria-label="Example from the procurement assistant. Question: did Acme overcharge us for toner? Answer: yes, 32% over the contract price. The answer is traced to page 1 of the invoice, 613.80, and page 3 of the contract, 465.00.">
+      <svg class="wires"></svg>
+      <p class="ask"><span class="typed">did acme overcharge us for toner?</span></p>
+      <div class="answer">
+        <p>Yes. It was billed <b class="figure">32%</b> over the contract price.</p>
+        <p class="sum">613.80 ÷ 465.00 = 1.32</p>
+      </div>
+      <div class="doc doc-a">
+        <p class="file">INV-ACM-0016.pdf<span>page 1</span></p>
+        <i></i><i class="short"></i>
+        <p class="row"><span>HP 26A toner</span><b>613.80</b></p>
+        <i></i><i class="short"></i>
+      </div>
+      <div class="doc doc-b">
+        <p class="file">CON-ACM-2025.pdf<span>page 3</span></p>
+        <i class="short"></i><i></i>
+        <p class="row"><span>HP 26A toner</span><b>465.00</b></p>
+        <i></i><i class="short"></i>
+      </div>
+    </div>
+    <p class="caption">Example from the demo's made-up data <button type="button" class="replay" hidden>Replay</button></p>
   </div>
 </header>
 
