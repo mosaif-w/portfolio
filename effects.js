@@ -2,6 +2,7 @@
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const $ = (s, root = document) => root.querySelector(s);
+let showParts = () => {}; // starts the pop-ups, once the opening has finished
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
 // ---- Procurement card: lines from the answer to each document ----
@@ -73,8 +74,7 @@ const heads = $$('main h2');
 trace.innerHTML = heads.map(() => '<b></b>').join('');
 
 function layTrace() {
-  const top = main.getBoundingClientRect().top;
-  const ys = heads.map(h => h.getBoundingClientRect().top - top + 20);
+  const ys = heads.map(h => h.offsetTop + 20);
   trace.style.top = ys[0] + 'px';
   trace.style.height = ys.at(-1) - ys[0] + 'px';
   [...trace.children].forEach((dot, i) => { dot.style.top = ys[i] - ys[0] - 6 + 'px'; });
@@ -138,21 +138,20 @@ if (!calm) {
       stage.style.setProperty('--rx', lean(0.5 - (e.clientY - r.top) / r.height, 4));
     });
   });
-  const seen = new IntersectionObserver(entries => entries.forEach(({ isIntersecting, target }) => {
-    if (!isIntersecting) return;
-    seen.unobserve(target);
-    if (target.matches('dd')) return countUp(target);
-    target.classList.add('shown');
-    target.classList.remove('wait');
-  }), { rootMargin: '0px 0px -8% 0px' });
-
-  $$('.card, .skills > div').forEach(el => {
-    if (el.getBoundingClientRect().top > innerHeight) el.classList.add('wait');
-    seen.observe(el);
-  });
-  $$('.stats dd').filter(dd => parseInt(dd.textContent, 10) >= 20).forEach(dd => seen.observe(dd));
+  // Each part pops up as it comes into view; parts that arrive together follow one another.
+  const parts = $$('section > h2, .card, .card .text > *, .demo, .card video, .stats > div, .card > .note, .card > .buttons, .small > *, .skills > div, footer > *');
+  parts.forEach(el => el.classList.add('wait'));
+  const seen = new IntersectionObserver(entries => {
+    entries.filter(e => e.isIntersecting).forEach(({ target }, i) => {
+      seen.unobserve(target);
+      target.style.setProperty('--after', Math.min(i, 8) * 0.09 + 's');
+      target.classList.replace('wait', 'shown');
+      const number = target.matches('.stats > div') && $('dd', target);
+      if (number && parseInt(number.textContent, 10) >= 20) countUp(number, i * 90);
+    });
+  }, { rootMargin: '0px 0px -40px 0px' });
+  showParts = () => parts.forEach(el => seen.observe(el));
 }
-
 // ---- Opening: numbers fly together to form the headline ----
 // Afterwards the same canvas holds a quiet field of numbers that lights up near the pointer.
 const root = document.documentElement;
@@ -289,6 +288,7 @@ function assemble() {
     if (t >= LANDED && !shown) {
       shown = true;
       root.classList.replace('opening', 'opened');
+      setTimeout(showParts, 700); // after the buttons
     }
     if (t < END) requestAnimationFrame(step); else { opening = false; field = 1; fit(); redraw(); }
   });
@@ -297,7 +297,7 @@ function assemble() {
 Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]).then(() => {
   fit();
   if (root.classList.contains('opening') && scrollY < height / 2) assemble();
-  else { root.classList.remove('opening'); field = 1; redraw(); }
+  else { root.classList.remove('opening'); field = 1; redraw(); showParts(); }
   addEventListener('resize', () => {
     if (root.clientWidth === width) return; // phones resize when the address bar hides
     if (opening) return;
