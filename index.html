@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohammad Saif · Portfolio</title>
+<meta name="description" content="Local AI assistants and data tools for procurement and retail, by Mohammad Saif.">
+<meta property="og:title" content="Mohammad Saif · Portfolio">
+<meta property="og:description" content="Local AI assistants and data tools for procurement and retail.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0E1116">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#projects">Skip to projects</a>
+<div class="wrap" id="top">
+
+<nav aria-label="Main">
+  <a class="name" href="#top">Mohammad Saif</a>
+  <div class="links">
+    <a href="#projects">Projects</a>
+    <a href="#learning">Learning</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<main>
+<header class="hero">
+  <p class="tag">AI · Automation · Procurement &amp; retail</p>
+  <h1>I build AI tools that show their work.</h1>
+  <p class="lead">Local AI assistants and data tools for procurement and retail, where every number is calculated by code and traced back to its source.</p>
+  <div class="buttons">
+    <a class="btn primary" href="#projects">See my projects</a>
+    <a class="btn" href="#contact">Get in touch</a>
+  </div>
+</header>
+
+<section id="projects" aria-labelledby="projects-h">
+  <h2 id="projects-h">Projects</h2>
+
+  <article class="card">
+    <div class="split">
+      <div class="text">
+        <p class="tag">Featured · Local AI</p>
+        <h3>AI Procurement Assistant</h3>
+        <p>Ask questions in plain words, typos and all, and get answers from your invoices and contracts. It runs on a laptop with no paid cloud AI. The AI decides where to look; code calculates every number and cites the file and page. If the documents don't say, it is built to refuse instead of guessing.</p>
+        <ul>
+          <li>Finds invoices that break the contract, such as overcharges and duplicates</li>
+          <li>Quotes contract terms with the exact file and page</li>
+          <li>Compares prices paid with live online prices</li>
+          <li>Forecasts spending, and makes PDF and Excel reports from one sentence</li>
+        </ul>
+      </div>
+      <video controls muted playsinline preload="none" width="1280" height="776" poster="media/procurement-assistant.jpg" aria-label="Demo of the AI Procurement Assistant answering questions about invoices and contracts"><source src="media/procurement-assistant.mp4" type="video/mp4"></video>
+    </div>
+    <dl class="stats">
+      <div><dt>questions right on the final coverage exam (61 on its first run)</dt><dd>74 / 74</dd></div>
+      <div><dt>trick questions answered in the final 30-question exam</dt><dd>0</dd></div>
+      <div><dt>of citations pointed to the right file and page in that exam</dt><dd>100%</dd></div>
+    </dl>
+    <p class="note">Faults found in earlier runs were fixed before the final ones; the <a href="https://github.com/mosaif-w/procurement-ai-assistant#results">full test history</a> is in the README. All suppliers and invoices are invented.</p>
+    <p class="note"><strong>My part:</strong> my own project, built with help from Claude AI. <strong>Tech:</strong> Python, Ollama (Qwen3 4B), SQLite, Streamlit.</p>
+    <div class="buttons"><a class="btn" href="https://github.com/mosaif-w/procurement-ai-assistant">View the assistant's code</a></div>
+  </article>
+
+  <article class="card">
+    <div class="split">
+      <div class="text">
+        <p class="tag">Retail · Pricing</p>
+        <h3>ShelfPrice</h3>
+        <p>A web app that shows a grocery shop where its prices stand against five competitors, for the same product and pack size, and suggests new prices from rules you set. It never suggests a price below your minimum margin.</p>
+        <ul>
+          <li>A price index with the gap to each competitor and category, and 90 days of history</li>
+          <li>Barcode lookup from a camera, a photo, a USB scanner or a typed number</li>
+          <li>Suggestions that beat, match or follow the market, with a cap on each change</li>
+          <li>CSV import and export</li>
+        </ul>
+      </div>
+      <video controls muted playsinline preload="none" width="1920" height="1080" poster="media/shelfprice.jpg" aria-label="Demo of ShelfPrice comparing shelf prices, scanning a barcode and suggesting a new price"><source src="media/shelfprice.mp4" type="video/mp4"></video>
+    </div>
+    <dl class="stats">
+      <div><dt>shops compared side by side</dt><dd>6</dd></div>
+      <div><dt>pricing strategies, set per category</dt><dd>4</dd></div>
+      <div><dt>automated tests on pricing, barcodes and imports</dt><dd>20</dd></div>
+    </dl>
+    <p class="note">All shops, products and prices in the demo are made up.</p>
+    <p class="note"><strong>My part:</strong> my own project, built with help from Claude AI. <strong>Tech:</strong> C#, .NET 11, Blazor, SQL Server, Dapper, ZXing.Net.</p>
+    <div class="buttons"><a class="btn" href="https://github.com/mosaif-w/ShelfPrice">View ShelfPrice's code</a></div>
+  </article>
+
+</section>
+
+<section id="learning" aria-labelledby="learning-h">
+  <h2 id="learning-h">Learning now</h2>
+  <div class="card small">
+    <h3>Cloud &amp; deployment</h3>
+    <p>Azure, Docker and CI/CD, with the goal of packaging the procurement assistant in a container and deploying it automatically.</p>
+  </div>
+</section>
+
+<section id="skills" aria-labelledby="skills-h">
+  <h2 id="skills-h">Skills</h2>
+  <div class="skills">
+    <div><h3>AI &amp; data</h3><p>Local LLMs (Ollama, Qwen3) · Document search (RAG) · Forecasting · Anomaly checks</p></div>
+    <div><h3>Build</h3><p>Python · C# / .NET · Blazor · SQL Server · SQLite · Streamlit · Git</p></div>
+    <div><h3>Domain</h3><p>Procurement · Supplier spend · Contract compliance · Retail pricing</p></div>
+  </div>
+</section>
+</main>
+
+<footer id="contact">
+  <h2>Let's talk</h2>
+  <p class="lead">Open to roles and projects in AI, automation and procurement analytics.</p>
+  <div class="buttons">
+    <a class="btn primary" href="mailto:saif2130ma@gmail.com">saif2130ma@gmail.com</a>
+    <a class="btn" href="https://www.linkedin.com/in/mohammad-saif-7b81413a8">LinkedIn</a>
+    <a class="btn" href="https://github.com/mosaif-w">GitHub</a>
+  </div>
+</footer>
+</div>
+</body>
+</html>
